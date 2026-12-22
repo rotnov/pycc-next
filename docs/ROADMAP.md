@@ -22,39 +22,59 @@ Milestones in order. A milestone is done when every Accept item is met with evid
 | v0.12 — Imports faster than CPython, finished | 2026-11-12 | [v0.12](roadmap/v0.12.md) (accept 1 and accept 3's import target not met) |
 | v0.13 — Compile little, compile well | 2026-11-13 | [v0.13](roadmap/v0.13.md) (accept 1 on aarch64, accept 2 for pypng's PngSuite read and accept 3's model definition on aarch64 not met) |
 
-## v0.14 — Compile little, compile well, finished
+## Direction from v0.14: typed code only
 
-v0.13 let the functions a profile selects call each other natively inside a region
-(selected-regions R1-R5) and specialized a parameter for its dominant observed type. At
-the release (bench run 43418938409 at e579fe5, CPython 3.15.2, x86_64 / aarch64) tomli's
-`loads()` runs 1.81x / 1.56x CPython, above its whole-module build, pypng's five-filter
-read 13.94x / 16.98x, pydantic's `model_json_schema()` 1.24x / 1.22x and its whole
-process 1.07x / 1.05x. What is left: pydantic's import is at parity, not above it (1.02x
-inside the spread / 0.98x), its model definition is 0.99x on aarch64, and pypng's PngSuite
-read (2.72x / 2.88x) is below its whole-module build. What v0.13 did and measured:
-[v0.13](roadmap/v0.13.md); the designs: [compile-little](design/compile-little.md),
-[selected-regions](design/selected-regions.md).
+The work queue with one card per pull request is [typed-code](design/typed-code.md); the
+measurements behind it are in [typed-code/evidence](design/typed-code/evidence/).
 
-Accept (carried over from v0.13, not met there on both runners):
-1. **pydantic import >= 1.0x**: median of the CI benchmark job (`bench.yml`) for the
-   import phase of `bench/pydantic_workload.py`, compiled tree vs CPython from `.pyc`,
-   same pydantic-core wheel, on both runners; its suite fails no test that passes against
-   its sources. v0.13: 1.02x / 0.98x, at parity under callgrind (470.80M instructions
-   against 470.12M on x86_64). The modules run as bytecode, so the import is at parity by
-   construction; the lever is v0.12's lever 11, the build's code objects for generated
-   dataclass methods and forward-reference texts, which a prototype measured at 1.14x
-   (73.3 ms -> 64.2 ms locally).
-2. **pypng's PngSuite read no slower than before the switch**: in `bench.yml` on both
-   runners, at least 3.10x / 3.69x CPython (bench run 41750538464 at 0f97b93). v0.13:
-   2.72x / 2.88x. pypng's five-filter read (10.42x / 17.20x then; 13.94x / 16.98x now)
-   and tomli's `loads` (1.70x / 1.49x then; 1.81x / 1.56x now) must not fall below those
-   ratios.
-3. **Hold the met targets** in `bench.yml` on both runners: pydantic
-   `model_json_schema()` >= 1.15x (v0.13: 1.24x / 1.22x), model definition >= 1.0x
-   (1.01x / 0.99x: not met on aarch64), whole process >= 1.0x (1.07x / 1.05x); mistune's
-   and pystache's imports and benchmarks no slower than at v0.13.0.
+v0.10 to v0.13 tried to make untyped library code faster than CPython and each missed
+its targets there: without types, compiled code makes the same C-API calls as the
+interpreter ([compile-little](design/compile-little.md), section 1). That direction is
+closed. The profile build and the regions stay and are regression gates, and v0.13's unmet
+accepts (pydantic's import and model definition on aarch64, pypng's PngSuite read) are
+dropped, not carried over.
 
-Levers for the schema phase's margin, measured locally on 2026-11-12:
-1. idiom lowering in `_make_json_hashable` (#124 did the first part); left: inline exact
-   `isinstance` and lazy frames, about 1.25x estimated with the rest;
-2. a cheaper boundary between bytecode and compiled properties and methods.
+Measured on 2026-12-22 at 7714b9b: strict mode builds none of 12 annotated pure-Python
+packages from PyPI (55 of 160 modules, none with real logic), though tomli's scanner with
+`Any` removed, built strict, runs 28% fewer instructions than mypyc's build. On the
+benchmark programs pycc-next is 1.02x to 2.81x slower than Rust, and most of that has
+small, prototyped causes.
+
+## v0.14 — Typed loops near Rust
+
+Cards P0, R1-R3, C1-C7. Accept, in `bench.yml` on both runners (baseline: bench run
+43418938409, slower than Rust by fib 1.90x, mandelbrot 1.02x, nbody 2.05x, sieve 2.49x,
+spectral_norm 1.43x, collections_bfs 2.81x on x86_64):
+1. collections_bfs at most 1.8x slower than Rust, sieve at most 1.8x, nbody at most 1.4x
+   (its Python source calls `math.sqrt`, like the Rust twin), spectral_norm at most 1.2x,
+   stencil2d's kernel at most 1.2x.
+2. fib and mandelbrot no slower relative to Rust than in the baseline run.
+3. No benchmark program and none of the five packages' workloads slower relative to
+   CPython than at v0.13.0, outside the runs' spread.
+
+## v0.15 — See the whole problem; annotations resolve
+
+Cards T1, T2, A1-A5, M1-M3. Independent of v0.14. Accept:
+1. `bench/typed_packages.py` and the probe suite run in CI on compiler changes and publish
+   per package the modules built and the diagnostics by code; a pull request that raises a
+   package's count or breaks a passing probe fails.
+2. Against the baseline recorded when T2 merges (reporting from every pass raises the
+   count at that point): at least 40% fewer diagnostics in total, and none left from
+   qualified names, aliases, `Final`, `Literal`, `typing` and `collections.abc` names.
+3. At least 135 of 153 method probes pass (110 today) and 30 of 85 feature probes build
+   strict `--ext` (18 today).
+
+## v0.16 — Objects, unions and the boundary
+
+Cards D1-D4, F2; each starts with a design file. Accept:
+1. iniconfig, tomli and tomli_w build with strict `--ext` from unmodified sources and pass
+   their own test suites against the build.
+2. tomli's `loads` built strict is at least as fast as mypyc's build in `bench.yml` on
+   both runners (v0.13: mypyc 1.33x / 1.35x faster than the profile build).
+3. `docs/DEVIATIONS.md` lists every place a checked conversion raises where CPython would
+   not.
+
+## v0.17 — Everyday typed Python
+
+Cards E1-E3, F1. Accept: 6 of the 12 packages build strict from unmodified sources and
+pass their suites.

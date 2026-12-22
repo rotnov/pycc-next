@@ -10,6 +10,10 @@ default; `--non-strict` falls back to `PyObject*` (CPython C API) for unprovable
   this with python3 = CPython 3.15) and
   `cargo clippy --release --workspace --all-targets -- -D warnings`. Read-only/unreadable permission
   tests fail only when running as root; everything else must pass.
+- Direction: typed (strict-mode) code only. The work queue is `docs/design/typed-code.md`:
+  one card, one pull request; follow its section 3 (test first, measure in instructions,
+  stop and report when a card's estimate or soundness condition does not hold). Do not work
+  on making untyped library code faster.
 - Design wrong -> rewrite the module; design right but incomplete -> extend. Split files
   over ~1000 lines you touch. Delete dead code.
 - A target not met after the direct fixes means the approach is wrong: stop iterating on it,

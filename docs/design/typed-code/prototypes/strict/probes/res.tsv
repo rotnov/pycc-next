@@ -1,0 +1,85 @@
+abc_abstract	ext=1	native_check=1	nerr=1	error[C0001]: a base class must be a bare name (e.g. `class C(Base):`), not an attribute access or other expression
+abc_collections_params	ext=1	native_check=1	nerr=1	error[T0021]: operator Add is not defined for `object` and `int`
+any_passthrough	ext=0	native_check=1	nerr=0	
+assert_cast_typechecking	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `Sequence` is not supported yet
+async_def	ext=1	native_check=1	nerr=1	error[C0001]: async functions are not supported yet
+bytearray	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `bytes` is not supported yet
+bytes_basic	ext=1	native_check=1	nerr=2	error[C0001]: type annotation `bytes` is not supported yet
+callable_attr	ext=0	native_check=0	nerr=0	
+callable_optional	ext=1	native_check=1	nerr=2	error[T0049]: `Optional[Callable[[int], int]]` is not supported yet -- only `int`, `float`, `bool`, `str`, a list, dict or set, a class instance, or a tuple with a non-nu
+callable_param	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `ap`: its parameter `f: that type` is not a type this pycc version's CPython boundary can carry -- a parameter must 
+classvar_annot	ext=1	native_check=1	nerr=1	error[C0001]: class attribute `names` has type `tuple[str, ...]`, which is not a scalar slot type -- only `int`, `float`, `bool`, and `str` are supported (a class attribu
+container_of_optional	ext=1	native_check=1	nerr=1	error[T0036]: dict[str, None] is not compiled yet -- a dict key must be int, float, bool, str or a tuple of those, and a value anything a list can hold
+container_of_union	ext=1	native_check=1	nerr=1	error[T0048]: general union annotations (`X | Y` where neither side is `None`) are not supported yet -- only `T | None` (PEP 604 Optional) is
+contextmanager	ext=1	native_check=1	nerr=2	error[C0001]: function decorators are not supported yet -- only `@functools.cache` and `@functools.lru_cache` on a module-level function with annotated `int`/`float`/`boo
+dataclass_frozen	ext=0	native_check=0	nerr=0	
+dataclass_optional_field	ext=1	native_check=1	nerr=1	error[C0001]: `self.<attr> = name` cannot establish an attribute of type `str | None` yet -- only a scalar (int/float/bool/str), `list[int]`, `dict[str, int]`, class inst
+dataclass_slots_field	ext=1	native_check=1	nerr=1	error[C0001]: `@dataclass` with options is not supported yet -- only a bare `@dataclass` is supported in this version
+datetime_mod	ext=1	native_check=1	nerr=1	error[T0021]: operator Add is not defined for `object` and `object`
+dict_methods	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `f`: its parameter `d: dict` is not a type this pycc version's CPython boundary can carry -- a parameter must be `in
+dunder_container	ext=1	native_check=1	nerr=2	error[T0033]: `len` expects a `list[T]`, `dict[K, V]`, `set[T]`, or `frozenset[T]` argument, got `Bag`
+dunder_eq_hash_lt	ext=1	native_check=1	nerr=1	error[T0021]: `V.__eq__` returns `object`; a comparison dunder pycc calls must return `bool`
+enum_basic	ext=1	native_check=1	nerr=1	error[C0001]: a base class must be a bare name (e.g. `class C(Base):`), not an attribute access or other expression
+exc_custom_attrs	ext=1	native_check=1	nerr=2	error[C0001]: `super().__init__(...)` in exception class `PErr` calls the builtin exception's constructor, which pycc does not support yet: an instance of an exception cl
+exc_custom_str	ext=1	native_check=1	nerr=1	error[C0001]: exception class `PErr` has a user-defined `__str__`, which pycc would not call on a raised exception value; pycc does not materialize an instance of a user-
+exc_plain_subclass	ext=1	native_check=1	nerr=1	error[C0001]: binding a caught `PErr` with `as` is not supported yet; pycc does not materialize an exception instance for a user-defined exception class (Part 3 of #541)
+final	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `Final` is not supported yet
+functools_misc	ext=1	native_check=1	nerr=1	error[C0001]: class decorators are not supported yet
+functools_wraps_paramspec	ext=1	native_check=1	nerr=3	error[C0002]: module `typing` has no importable symbol named `ParamSpec`
+future_annotations_strings	ext=1	native_check=1	nerr=1	error[T0003]: the type of `self.nxt` in class `Node` cannot be inferred from the value `__init__` first assigns it
+generic_class	ext=1	native_check=1	nerr=1	error[T0021]: operator Add is not defined for `object` and `int`
+genexp_args	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `f`: its parameter `xs: list` is not a type this pycc version's CPython boundary can carry -- a parameter must be `i
+genexp_tuple_frozenset	ext=0	native_check=0	nerr=0	
+getattr_hasattr	ext=1	native_check=1	nerr=1	error[C0001]: call to builtin `hasattr` is valid Python but not implemented yet
+global_stmt_mutable_module	ext=0	native_check=0	nerr=0	
+import_in_function	ext=1	native_check=1	nerr=1	error[C0001]: statement kind not supported yet: an `import` inside a function or block body (only a module-level import, one inside an `if TYPE_CHECKING:` guard, or an im
+inherit_builtin	ext=1	native_check=1	nerr=2	error[C0001]: class `MyStr` inherits from builtin type `str` -- subclassing a builtin type is not supported yet
+int_enum_flag	ext=1	native_check=1	nerr=1	error[C0001]: a base class must be a bare name (e.g. `class C(Base):`), not an attribute access or other expression
+int_float_ops	ext=1	native_check=1	nerr=1	error[C0001]: call to builtin `pow` is valid Python but not implemented yet
+isinstance_object_dispatch	ext=1	native_check=1	nerr=1	error[I0404]: using `o`, which is bound to a CPython object, in this position is not supported yet -- pycc models a CPython object as an opaque value and implements attri
+kwonly_posonly	ext=0	native_check=0	nerr=0	
+lambda_sorted_key	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `f`: its parameter `xs: list` is not a type this pycc version's CPython boundary can carry -- a parameter must be `i
+lambda_value	ext=1	native_check=1	nerr=1	error[C0001]: expression kind not supported yet: a `lambda`
+literal	ext=1	native_check=1	nerr=1	error[C0002]: module `typing` has no importable symbol named `Literal`
+metaclass_kw	ext=1	native_check=1	nerr=1	error[C0001]: keyword arguments in a class header (e.g. `metaclass=`) are not supported yet
+module_const_tuple_dict	ext=0	native_check=0	nerr=0	
+namedtuple	ext=1	native_check=1	nerr=1	error[C0002]: module `typing` has no importable symbol named `NamedTuple`
+nested_containers	ext=1	native_check=1	nerr=1	error[T0003]: an empty list literal has no inferable element type here
+nested_def_closure	ext=0	native_check=0	nerr=0	
+nested_def_in_if	ext=0	native_check=0	nerr=0	
+optional_attr	ext=1	native_check=1	nerr=1	error[C0001]: `self.<attr> = name` cannot establish an attribute of type `str | None` yet -- only a scalar (int/float/bool/str), `list[int]`, `dict[str, int]`, class inst
+optional_in_tuple	ext=1	native_check=1	nerr=1	error[T0039]: tuple element type `str | None` is not compiled yet -- a tuple element must be int, float, bool, str, a user-class instance, or a list, tuple, dict or set o
+optional_list_attr	ext=1	native_check=1	nerr=1	error[T0003]: the type of `self.items` in class `C` cannot be inferred from the value `__init__` first assigns it
+optional_str	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `_pycc_sig_f`: its parameter `x: that type` is not a type this pycc version's CPython boundary can carry -- a parame
+overload	ext=1	native_check=1	nerr=4	error[C0002]: module `typing` has no importable symbol named `overload`
+pathlib_mod	ext=1	native_check=1	nerr=1	error[T0021]: operator Div is not defined for `object` and `str`
+pep695_generic_fn	ext=1	native_check=1	nerr=1	error[T0042]: type parameter `T` used inside a container position is not supported yet -- v0.2 only instantiates a bare type-parameter position, matching D-105's own fixe
+property	ext=0	native_check=0	nerr=0	
+protocol	ext=0	native_check=0	nerr=0	
+qualified_typing	ext=1	native_check=1	nerr=1	error[C0001]: a subscripted type annotation's base must be a bare class name
+raise_from	ext=0	native_check=0	nerr=0	
+re_module	ext=1	native_check=1	nerr=2	error[C0001]: a subscripted type annotation's base must be a bare class name
+self_type	ext=1	native_check=1	nerr=1	error[C0002]: module `typing` has no importable symbol named `Self`
+slots	ext=0	native_check=0	nerr=0	
+star_args_kwargs	ext=0	native_check=0	nerr=0	
+star_unpack	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `f`: its parameter `xs: list` is not a type this pycc version's CPython boundary can carry -- a parameter must be `i
+static_class_method	ext=0	native_check=0	nerr=0	
+str_methods	ext=1	native_check=1	nerr=1	error[T0043]: cannot call a method on `str`: it is not a class instance
+str_none_tuple_return	ext=1	native_check=1	nerr=1	error[T0043]: cannot call a method on `str`: it is not a class instance
+string_io_struct	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `bytes` is not supported yet
+sys_version_check	ext=0	native_check=0	nerr=0	
+try_finally	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `f`: its parameter `xs: list` is not a type this pycc version's CPython boundary can carry -- a parameter must be `i
+type_alias_assign	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `Key` is not supported yet
+type_alias_union	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `NumStr` is not supported yet
+type_obj_values	ext=1	native_check=1	nerr=1	error[C0001]: type annotation `type` is not supported yet
+type_stmt	ext=0	native_check=0	nerr=0	
+typeddict	ext=1	native_check=1	nerr=1	error[C0002]: module `typing` has no importable symbol named `TypedDict`
+typevar_bound	ext=1	native_check=1	nerr=2	error[C0001]: only the plain `T = TypeVar("T")` form is supported -- a constrained or bounded `TypeVar` (further arguments or keywords) is not supported yet
+typevar_plain_fn	ext=1	native_check=1	nerr=1	error[T0021]: operator Add is not defined for `object` and `int`
+typing_legacy_aliases	ext=1	native_check=1	nerr=1	error[C0002]: module `typing` has no importable symbol named `Sequence`
+union_int_str	ext=1	native_check=1	nerr=1	error[T0048]: general union annotations (`X | Y` where neither side is `None`) are not supported yet -- only `T | None` (PEP 604 Optional) is
+user_context_manager	ext=1	native_check=1	nerr=2	error[C0001]: type annotation `type` is not supported yet
+user_decorator	ext=1	native_check=1	nerr=1	error[C0001]: function decorators are not supported yet -- only `@functools.cache` and `@functools.lru_cache` on a module-level function with annotated `int`/`float`/`boo
+walrus_match	ext=1	native_check=0	nerr=1	error[C0003]: --ext cannot export the public function `f`: its parameter `xs: list` is not a type this pycc version's CPython boundary can carry -- a parameter must be `i
+with_open	ext=1	native_check=1	nerr=1	error[C0001]: statement kind not supported yet: a `with` statement
+yield_from	ext=0	native_check=0	nerr=0	
