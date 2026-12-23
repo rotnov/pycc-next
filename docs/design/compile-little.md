@@ -6,8 +6,8 @@ sections 2.1-2.4; `src/select.rs`, `src/fallback/selected.rs`), PR 5 (the chunk 
 deleted, section 7 items 1-5; `src/ext_build/module_code.rs`), PR 5a (selection by
 region), PR 8's first part (observed-type specialization), PR 6b (`--select module`
 deleted), native calls inside a region ([selected-regions.md](selected-regions.md) R1-R5).
-Planned next: selected-regions.md R5b (R6, the CI confirmation, is bench run 43418938409). Tracking issue:
-[#78](https://github.com/rotnov/pycc-next/issues/78). Roadmap: [v0.12](../roadmap/v0.12.md), [v0.13](../roadmap/v0.13.md), continued in [v0.14](../ROADMAP.md#v014--compile-little-compile-well-finished).
+Not done: selected-regions.md R5b (R6, the CI confirmation, is bench run 43418938409). Tracking issue:
+[#78](https://github.com/rotnov/pycc-next/issues/78). Roadmap: [v0.12](../roadmap/v0.12.md), [v0.13](../roadmap/v0.13.md), not continued: development stopped at v0.13.0 ([retrospective](../retrospective/README.md)).
 
 This is how `pycc build ... --ext --non-strict` compiles untyped library code (pydantic,
 mistune, pystache). Strict mode, which compiles typed code end to end, does not change.

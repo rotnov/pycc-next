@@ -1,0 +1,76 @@
+--- dict.rs.orig	2026-12-22 22:55:10.063532430 +0000
++++ proto_dict.rs	2026-12-22 23:01:29.386766432 +0000
+@@ -59,6 +59,30 @@
+ }
+ 
+ impl Table {
++    /// PROTO: entry index of a key found by word identity only (first probe
++    /// chain hit with equal hash and equal word); `None` on any miss.
++    #[inline(always)]
++    fn find_word(&self, key: i64, hash: i64) -> Option<usize> {
++        let mask = self.indices.len() - 1;
++        let mut perturb = hash as u64;
++        let mut i = (hash as u64 as usize) & mask;
++        loop {
++            let ix = unsafe { *self.indices.get_unchecked(i) };
++            if ix == EMPTY {
++                return None;
++            }
++            if ix != DUMMY {
++                if let Some((h, k, _)) = self.entries[ix as usize] {
++                    if h == hash && k == key {
++                        return Some(ix as usize);
++                    }
++                }
++            }
++            perturb >>= 5;
++            i = (i.wrapping_mul(5).wrapping_add(1).wrapping_add(perturb as usize)) & mask;
++        }
++    }
++
+     /// The slot holding `key`, or `Err(slot)` of the first free one.
+     fn find(&self, kind: i64, key: i64, hash: i64) -> Result<usize, usize> {
+         let mask = self.indices.len() - 1;
+@@ -299,12 +323,38 @@
+ /// `d` must be a live dict with `int` values.
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn pycc_rt_dict_add_int(d: *mut PyDictObj, key: i64, n: i64) {
+-    // A `defaultdict` factory run for a missing key is user code that may
+-    // drop the last reference to `d` or mutate it: keep `d` alive for the
+-    // whole operation (`insert` re-locates the key, so a mutation is fine).
++    {
++        use crate::int_encoding::{is_smallint, untag_smallint};
++        const M: i64 = (1i64 << 61) - 1;
++        let dd = dict(d);
++        if dd.key_kind == crate::list::LIST_KIND_INT
++            && is_smallint(key)
++            && is_smallint(n)
++            && !dd.table.indices.is_empty()
++        {
++            let v = untag_smallint(key);
++            if v > -M && v < M {
++                let hash = if v == -1 { -2 } else { v };
++                if let Some(ix) = dd.table.find_word(key, hash) {
++                    if let Some(entry) = dd.table.entries[ix].as_mut() {
++                        if is_smallint(entry.2) {
++                            if let Some(sum) = entry.2.checked_add(n - 1) {
++                                entry.2 = sum;
++                                return;
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++    unsafe { dict_add_int_slow(d, key, n) }
++}
++
++#[inline(never)]
++unsafe fn dict_add_int_slow(d: *mut PyDictObj, key: i64, n: i64) {
+     unsafe { pycc_rt_dict_incref(d) };
+     unsafe { dict_add_int(dict(d), key, n) };
+-    // SAFETY: balances the incref above.
+     unsafe { pycc_rt_dict_decref(d) };
+ }
+ 

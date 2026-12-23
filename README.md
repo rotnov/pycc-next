@@ -2,6 +2,11 @@
 
 **Your typed Python. Compiled. Checked. Fast.**
 
+> **Development stopped at v0.13.0 (2026-12-23).** Strict mode builds statically inferable
+> programs and typed loops, but none of 12 real annotated packages, and on library-shaped
+> code its best case is parity with mypyc. The measurements and the reasoning:
+> [docs/retrospective](docs/retrospective/README.md). Everything below describes 0.13.0.
+
 You already write type hints. pycc-next makes them *mean something*:
 
 ```python
@@ -26,12 +31,15 @@ Caught **before** it runs. Not in CI logs. Not in production. At compile time.
 
 ## Why pycc-next
 
-|  | Python | mypy | Cython | **pycc-next** |
-|---|---|---|---|---|
-| Standard Python syntax | ✅ | ✅ | ⚠️ own dialect for speed | ✅ |
-| Type errors stop the build | ❌ | ✅ checker only | ❌ | ✅ |
-| Compiled to native code | ❌ | ❌ | ✅ | ✅ |
-| Types drive the speed | ❌ | ❌ | ⚠️ `cdef` types | ✅ your annotations |
+|  | Python | mypy | Cython | mypyc | **pycc-next** |
+|---|---|---|---|---|---|
+| Standard Python syntax | ✅ | ✅ | ⚠️ own dialect for speed | ✅ | ✅ |
+| Type errors stop the build | ❌ | ✅ checker only | ❌ | ✅ mypy's errors | ✅ |
+| Compiled to native code | ❌ | ❌ | ✅ | ✅ | ✅ |
+| Types drive the speed | ❌ | ❌ | ⚠️ `cdef` types | ✅ your annotations | ✅ your annotations |
+
+mypyc ticks the same boxes and compiles far more of real typed Python; where the two differ
+is below and in [docs/retrospective](docs/retrospective/README.md).
 
 - 🛑 **Strict by default.** Type mismatch = compile error, like Rust. `Any` doesn't sneak through.
 - 🐍 **Non-strict when you need it.** `--non-strict` compiles untyped code too: what can't be proven typed runs through CPython, with CPython's exact semantics.
@@ -39,7 +47,7 @@ Caught **before** it runs. Not in CI logs. Not in production. At compile time.
 - 🤝 **Plays with the ecosystem.** Target: a CPython extension module you `import`, calling numpy and torch as usual.
 - 🧪 **CPython is the judge.** Correct means: same output, same exceptions as CPython 3.15.
 
-## Status: 0.9, honestly 🧭
+## Status: 0.13.0, development stopped 🧭
 
 Works today: strict type checking with Rust-style diagnostics pointing at the offending
 code; native compilation via LLVM; classes, exceptions, generators, closures, lists,
@@ -76,8 +84,17 @@ Python programs' inputs are opaque to pycc-next):
 
 Cython compiling plain typed Python (no `cdef`) is 0.8-1.7x CPython's speed except on
 mandelbrot (22.5x); with annotations ignored it is about the same, mandelbrot included.
-mypyc is the closer competitor on integer code (mandelbrot, fib, sieve within 1.45-3.35x
-of pycc-next). The run's job summary also has the arm64 leg (ubuntu-24.04-arm, Neoverse-N2,
+**Read the Cython and mypyc columns with this in mind:** their builds are timed as
+`python -c "import prog"`, which includes starting the interpreter (about 14 ms, measured
+locally), while pycc-next's column is a bare executable. For the short programs that is
+most of the difference: imported into one CPython process, mypyc's and pycc-next's builds
+of fib(32) take the same 11.0 ms. Measured that way on 2026-12-22 (locally, CPython
+3.15.0b4, not a `bench.yml` run), pycc-next's strict extension modules are 2.6x-4.1x faster
+than mypyc on loops over `float`, `list[bool]`, nested lists and `list[int]` with `str`,
+equal on calls and sorting, and 1.4x-1.8x slower on objects with float fields, a lexer
+class over `str`, and a `str` and `dict` tokenizer
+([independent-assessment](docs/retrospective/evidence/independent-assessment.md), section
+C1). The run's job summary also has the arm64 leg (ubuntu-24.04-arm, Neoverse-N2,
 where pycc-next is 7.9-74.2x faster than CPython on these programs), the Cython-mode
 table, and what did not compile with which tool and why. Numbers below cite the same run
 (x86_64) unless they say otherwise; instruction counts are from callgrind.

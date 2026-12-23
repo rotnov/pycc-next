@@ -4,6 +4,8 @@ Compile typed Python to native code at Rust-like speed; type mismatches are comp
 Primary artifact: CPython extension module (`pycc build m.py -o m --ext`). `strict` mode by
 default; `--non-strict` falls back to `PyObject*` (CPython C API) for unprovable code.
 
+- **Development stopped at v0.13.0** (2026-12-23): `docs/retrospective/README.md`. Do not
+  start feature or performance work here without the owner asking for it.
 - Oracle: CPython 3.15 — same stdout and exceptions. Known gaps: `docs/DEVIATIONS.md`.
 - Build: `export LLVM_SYS_221_PREFIX=/usr/lib/llvm-22 && cargo build --release`.
 - Test before push: `cargo test --release --workspace -- --include-ignored` (CI runs exactly
