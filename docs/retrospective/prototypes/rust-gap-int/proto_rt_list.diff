@@ -1,0 +1,69 @@
+--- /home/user/pycc-next/crates/pycc_rt/src/list.rs	2026-12-22 22:35:25.614348215 +0000
++++ list.rs	2026-12-22 22:56:00.842061037 +0000
+@@ -822,8 +822,16 @@
+         return new_typed_list(list.kind, list.typed::<u8>().repeat(count));
+     }
+     let items = list.items().repeat(count);
+-    for word in &items {
+-        list.retain(*word);
++    // PROTO: smallint words own nothing; retain only when some source word may.
++    let rc_kind = list.element_rc_kind();
++    let counted = match rc_kind {
++        b'i' => list.items().iter().any(|w| !crate::int_encoding::is_smallint(*w)),
++        _ => true,
++    };
++    if counted {
++        for word in &items {
++            list.retain(*word);
++        }
+     }
+     deque::flavored_like(list, frozen_like(list, new_list(list.kind, items)))
+ }
+--- /home/user/pycc-next/crates/pycc_rt/src/list/deque.rs	2026-12-22 22:35:25.614348215 +0000
++++ list/deque.rs	2026-12-22 22:56:00.842551169 +0000
+@@ -20,10 +20,17 @@
+ }
+ 
+ /// Raises CPython's `AttributeError` for a deque method called on a list.
++#[inline(always)]
+ fn require_deque(list: &PyListObj, method: &str) -> bool {
+     if list.flavor == DEQUE {
+         return true;
+     }
++    require_deque_fail(list, method)
++}
++
++#[cold]
++#[inline(never)]
++fn require_deque_fail(list: &PyListObj, method: &str) -> bool {
+     let owner = if list.kind == crate::value::TUPLE_OBJECT || list.frozen {
+         "tuple"
+     } else {
+@@ -60,6 +67,7 @@
+     }
+ 
+     /// Removes and returns the first element (`len > 0`).
++    #[inline(always)]
+     fn take_front(&mut self) -> i64 {
+         let word = self.read(0);
+         self.len -= 1;
+@@ -106,7 +114,19 @@
+ }
+ 
+ /// `d.append(word)` on a deque, adopting the reference.
++#[inline(always)]
+ pub(crate) fn append(list: &mut PyListObj, word: i64) {
++    // PROTO fast path: unbounded deque with room at the end.
++    if list.maxlen < 0 && list.head + list.len < list.cap {
++        list.write(list.len, word);
++        list.len += 1;
++        return;
++    }
++    append_slow(list, word)
++}
++
++#[inline(never)]
++fn append_slow(list: &mut PyListObj, word: i64) {
+     if list.maxlen == 0 {
+         list.release(word);
+         return;
